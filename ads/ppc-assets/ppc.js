@@ -47,6 +47,13 @@
     if (a) track('ppc_click_call', { ppc_link_location: a.closest('.callbar') ? 'callbar' : a.closest('header') ? 'header' : a.closest('footer') ? 'footer' : a.closest('.hero, .hero2') ? 'hero' : 'page' });
   });
 
+  /* ---- offer deadline: last day of the current month, e.g. "Dec 31" (2026-12-02) ---- */
+  (function () {
+    var d = new Date(), end = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+    var txt = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    [].forEach.call(document.querySelectorAll('[data-deadline]'), function (el) { el.textContent = txt; });
+  })();
+
   if (!form) { // shared thank-you page
     track('ppc_thank_you', { ppc_city: new URLSearchParams(location.search).get('c') || '' });
     if (window.gtag && TRACKING.adsConversion) gtag('event', 'conversion', { send_to: TRACKING.adsConversion });
