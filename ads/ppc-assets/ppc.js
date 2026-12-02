@@ -63,6 +63,17 @@
   Object.keys(hidden).forEach(function (k) {
     var i = form.querySelector('input[type=hidden][name="' + k + '"]'); if (!i) { i = document.createElement('input'); i.type = 'hidden'; i.name = k; form.appendChild(i); } i.value = hidden[k];
   });
+  /* ---- lead source, from the first-touch click ids (2026-12-02) ----
+     microsoft-ads: msclkid, or utm_source bing/microsoft. google-ads: gclid/gbraid/wbraid.
+     ppc-direct: reached a PPC page with no ad click id (bookmark, shared link, typed URL). */
+  function leadSource() {
+    var p = touch.params, us = (p.utm_source || '').toLowerCase();
+    if (p.msclkid || /bing|microsoft/.test(us)) return 'microsoft-ads';
+    if (p.gclid || p.gbraid || p.wbraid || /google/.test(us)) return 'google-ads';
+    return 'ppc-direct';
+  }
+  var SOURCE_LABEL = { 'microsoft-ads': 'Microsoft Ads', 'google-ads': 'Google Ads', 'ppc-direct': 'PPC page, no ad click' };
+  if (form.elements.source) form.elements.source.value = leadSource();
 
   /* ---- jump to the form (service cards, final call to action, call bar) ---- */
   var card = document.getElementById('consultation');
@@ -136,7 +147,11 @@
     if (busy) return;
     var bad = validate();
     if (bad) { bad.focus(); say(''); return; }
-    var endpoint = '/'; /* Netlify Forms: the form named lead is posted to the site root */
+    var endpoint = '/'; /* Netlify Forms: the form named ppc-lead is posted to the site root */
+    if (form.elements.subject) { /* Netlify uses this hidden field as the notification email subject */
+      var svc = (form.querySelector('input[name=service]:checked') || {}).value || (form.elements.origin_service || {}).value || '';
+      form.elements.subject.value = '[' + SOURCE_LABEL[leadSource()] + '] New PPC lead - ' + (form.elements.origin_city.value || 'PPC page') + (svc ? ' - ' + svc : '');
+    }
     var data = {}; [].forEach.call(form.elements, function (el) {
       if (el.name && el.name !== 'website' && (el.type !== 'radio' || el.checked)) data[el.name] = el.value;
     });
