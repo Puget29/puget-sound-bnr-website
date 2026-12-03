@@ -20,7 +20,7 @@ function resolveFile(ref) {
 }
 const strip = u => u.replace(/\?v=[0-9a-f]{8}/, '');
 function rewrite(text, isCss) {
-  const re = isCss ? /url\((["']?)([^)"']+)\1\)/g : /(\b(?:src|href|poster|data-src-m|data-src-d|data-poster-d|data-hud|data-seq|data-seq-index|imagesrcset)=")([^"]+)(")/g;
+  const re = isCss ? /url\((["']?)([^)"']+)\1\)/g : /(\b(?:src|href|poster|data-src-m|data-src-d|data-poster-d|data-hud|data-seq|data-seq-index|data-seq-d|data-seq-index-d|imagesrcset)=")([^"]+)(")/g;
   return text.replace(re, (all, a, ref, c) => {
     if (isCss) { c = a; a = 'url(' + a; }
     const clean = strip(ref);
