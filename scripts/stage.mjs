@@ -168,6 +168,8 @@ if (!PREVIEW) run(PY, ['tools/inject-tracking.py', stage]);
 run(PY, ['tools/inject-review-widget.py', stage]);
 // Tacoma location page: the homepage design with the Tacoma number and city (tools/tacoma-page.py).
 run(PY, ['tools/tacoma-page.py', stage]);
+// Service pages: the Tacoma number next to the Bellevue number, each labelled with its city (tools/service-phones.py).
+run(PY, ['tools/service-phones.py', stage]);
 
 // Google Ads landing pages. They are built once from the original PPC project and kept as static files in ads/ (81 city pages at /<City>-WA/, 5 service pages and ppc-assets/).
 // They are noindex, stay out of the sitemap and post their form to Netlify Forms. PREVIEW=1 also removes the Google tags so a preview never counts as ad traffic.
