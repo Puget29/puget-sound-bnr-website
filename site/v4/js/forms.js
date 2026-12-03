@@ -6,7 +6,9 @@
 (function () {
   "use strict";
   var FORM = { endpoint: "/" };
-  var ERR = "Your request was not sent. Please try again or call (425) 696-7586.";
+  // A page can name its own city and phone on <body data-city="..." data-phone="...">, as the Tacoma page does.
+  var BODY = document.body || document.documentElement;
+  var ERR = "Your request was not sent. Please try again or call " + (BODY.getAttribute("data-phone") || "(425) 696-7586") + ".";
   var busy = false;
   var dl = window.dataLayer = window.dataLayer || [];
   var PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid", "msclkid", "fbclid"];
@@ -53,7 +55,7 @@
     var svc = serviceName(form, data), attr = attribution();
     setHidden(form, "source", source || (form && form.getAttribute("data-source")) || "");
     setHidden(form, "origin_page", location.href.split("#")[0]);
-    setHidden(form, "origin_city", "General");
+    setHidden(form, "origin_city", BODY.getAttribute("data-city") || "General");
     if (svc && form && !form.querySelector('select[name="service"], input[name="service"]')) setHidden(form, "service", svc);
     Object.keys(attr).forEach(function (k) { setHidden(form, k, attr[k]); });
     var fd = form ? new FormData(form) : data;

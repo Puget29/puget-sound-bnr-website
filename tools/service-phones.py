@@ -1,4 +1,4 @@
-# Service pages (/our-services/ and every page under it): show the Tacoma number next to the Bellevue
+# Service pages (/our-services/ and every page under it) and the Contact page: show the Tacoma number next to the Bellevue
 # number, each with its city written above it. Runs from scripts/stage.mjs on the staged pages.
 import io, os, re, sys
 
@@ -26,6 +26,7 @@ def lbl(city, num): return f'<span class="ph-lbl">{city}</span><span class="ph-n
 def convert(s, where):
     n0 = s.count(B_TEL)
     # Hero / CTA ghost button: "Call (425) ..." becomes two labelled buttons.
+    s = s.replace(f'<a class="btn btn--ghost" href="tel:{B_TEL}">call {B_TXT}</a>', f'<a class="btn btn--ghost" href="tel:{B_TEL}">Call {B_TXT}</a>')
     s = s.replace(f'<a class="btn btn--ghost" href="tel:{B_TEL}">Call {B_TXT}</a>',
                   f'<span class="ph-pair"><a class="btn btn--ghost ph-btn" href="tel:{B_TEL}">{lbl("Bellevue", B_TXT)}</a>'
                   f'<a class="btn btn--ghost ph-btn" href="tel:{T_TEL}">{lbl("Tacoma", T_TXT)}</a></span>')
@@ -46,19 +47,20 @@ def convert(s, where):
                               f'\n  <a class="ph-call" href="tel:{T_TEL}"><span class="ph-lbl">Tacoma</span>Call</a>'), s, count=1, flags=re.S)
     # Form error text and numbers inside sentences.
     s = s.replace(f"Please call {B_TXT}.", f"Please call Bellevue {B_TXT} or Tacoma {T_TXT}.")
+    s = s.replace(f"Prefer to talk? Call {B_TXT}.", f"Prefer to talk? Call Bellevue {B_TXT} or Tacoma {T_TXT}.")
     s = s.replace(f'<a href="tel:{B_TEL}">{B_TXT}</a>',
                   f'Bellevue <a href="tel:{B_TEL}">{B_TXT}</a> or Tacoma <a href="tel:{T_TEL}">{T_TXT}</a>')
-    if T_TEL not in s: raise SystemExit(f"service-phones: no phone spot changed on {where}")
+    if f'tel:{T_TEL}"><span class="ph-lbl">' not in s and f'Tacoma <a href="tel:{T_TEL}"' not in s: raise SystemExit(f"service-phones: no phone spot changed on {where}")
     return s.replace("</head>", CSS + "</head>", 1)
 
 
-root = os.path.join(STAGE, "our-services")
+pages = [os.path.join(d, "index.html") for d, _, f in os.walk(os.path.join(STAGE, "our-services")) if "index.html" in f]
+pages.append(os.path.join(STAGE, "contact-us", "index.html"))   # the Contact page shows both offices too
 done = 0
-for dirpath, _, files in os.walk(root):
-    if "index.html" not in files: continue
-    p = os.path.join(dirpath, "index.html")
+for p in pages:
+    if not os.path.exists(p): continue
     s = io.open(p, encoding="utf-8").read()
-    if T_TEL in s: continue
+    if "two office numbers (service-phones.py)" in s: continue
     io.open(p, "w", encoding="utf-8", newline="\n").write(convert(s, os.path.relpath(p, STAGE)))
     done += 1
 print(f"service-phones: Bellevue and Tacoma numbers on {done} service pages")

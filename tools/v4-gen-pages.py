@@ -131,9 +131,9 @@ def contact():
         <div class="form__ok" role="status"><strong>Thank you.</strong><span class="form__ok-text"></span></div>
       </form>'''
     side = f'''<aside class="side rv" style="--d:.08s" aria-label="Contact details">
-        <div><h2>Call the office</h2><a class="bigtel" href="tel:{PHONE_TEL}">{PHONE_TXT}</a></div>
+        <div><h2>Call the office</h2><p class="ct-city">Bellevue</p><a class="bigtel" href="tel:{PHONE_TEL}">{PHONE_TXT}</a><p class="ct-city">Tacoma</p><a class="bigtel" href="tel:{TAC_PHONE_TEL}">{TAC_PHONE_TXT}</a></div>
         <div><h2>Email</h2><p><a href="mailto:{EMAIL}">{EMAIL}</a></p></div>
-        <div><h2>Office</h2><p><a href="{GBP_URL}" target="_blank" rel="noopener noreferrer">{ADDR}</a></p></div>
+        <div><h2>Offices</h2><p class="ct-city">Bellevue</p><p><a href="{GBP_URL}" target="_blank" rel="noopener noreferrer">{ADDR}</a></p><p class="ct-city">Tacoma</p><p><a href="{TAC_MAP_URL}" target="_blank" rel="noopener noreferrer">{TAC_ADDR}</a></p></div>
         <div><h2>Hours</h2><p>Open 24/7, all week</p></div>
         <div><h2>License</h2><p>Licensed, bonded and insured in Washington</p></div>
         <div><h2>Find us online</h2><div class="platforms">{plats}</div></div>
