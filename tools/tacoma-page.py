@@ -78,6 +78,13 @@ if n != 1: raise SystemExit("tacoma-page: footer address not found")
 s = s.replace("The Eastside", "Pierce County").replace("the Eastside", "the South Sound").replace("Eastside", "South Sound")
 s = s.replace("Bellevue", "Tacoma")
 s = s.replace('name="origin_city" value="General"', 'name="origin_city" value="Tacoma"')
+s, n = re.subn(r'<body(?=[\s>])', '<body data-city="Tacoma" data-phone="' + TAC_TXT + '"', s, count=1)
+if n != 1: raise SystemExit("tacoma-page: <body> not found")
+# Cache versions: the scratch page sat one folder deep, so the versioning step left its asset links
+# without ?v=. Take each asset's version from the homepage, which links the same files.
+vers = dict(re.findall(r'"((?:assets|css|js|vendor)/[^"?]+|favicon\.ico|apple-touch-icon\.png)(\?v=[0-9a-f]{8})', read(os.path.join(STAGE, "index.html"))))
+vers.update(re.findall(r'((?:assets|css|js|vendor)/[^"?\s,]+)(\?v=[0-9a-f]{8})', read(os.path.join(STAGE, "index.html"))))
+s = re.sub(r'(["\s,])/((?:assets|css|js|vendor)/[^"?\s,]+|favicon\.ico|apple-touch-icon\.png)(?=["\s,])', lambda m: m.group(1) + "/" + m.group(2) + vers.get(m.group(2), ""), s)
 
 # 7. Phone: the Tacoma number everywhere on this page.
 s = swap_phone(s)
