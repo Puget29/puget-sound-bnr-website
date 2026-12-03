@@ -51,7 +51,7 @@ s = must(s, "Home Remodeling in Bellevue, WA</h1>", "Construction &amp; Remodeli
 ld = {"@context": "https://schema.org", "@type": "GeneralContractor",
       "@id": SITE + PATH + "#localbusiness", "name": "Puget Sound Builders & Renovation - Tacoma", "url": SITE + PATH, "telephone": TAC_TEL,
       "email": "Office@pugetsoundbnr.com", "image": SITE + "/assets/og.jpg",
-      "address": {"@type": "PostalAddress", "addressLocality": "Tacoma", "addressRegion": "WA", "addressCountry": "US"},
+      "address": {"@type": "PostalAddress", "streetAddress": "2367 Tacoma Ave S unit 102", "addressLocality": "Tacoma", "addressRegion": "WA", "postalCode": "98402", "addressCountry": "US"},
       "areaServed": ["Tacoma, WA", "Pierce County, WA", "South Sound"],
       "openingHoursSpecification": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59"}}
 # FAQ answers come from the copy file, so the schema always matches the questions on the page.
@@ -70,7 +70,7 @@ s, n = re.subn(r'<script type="application/ld\+json">\s*\{[^<]*"PostalAddress"[^
 if n != 1: raise SystemExit("tacoma-page: homepage LocalBusiness JSON-LD not found")
 
 # 4. Footer address (the Bellevue office and its Google Maps link) becomes the Tacoma service line.
-s, n = re.subn(r'<a href="https://maps\.app\.goo\.gl/[^"]+"[^>]*>11170 NE 10th St, Bellevue, WA 98004</a>', 'Serving Tacoma and Pierce County', s)
+s, n = re.subn(r'<a href="https://maps\.app\.goo\.gl/[^"]+"[^>]*>11170 NE 10th St, Bellevue, WA 98004</a>', '<a href="https://www.google.com/maps/search/?api=1&amp;query=Puget+Sound+Builders+%26+Renovation+2367+Tacoma+Ave+S+unit+102+Tacoma+WA+98402" target="_blank" rel="noopener noreferrer">2367 Tacoma Ave S unit 102, Tacoma, WA 98402</a>', s)
 if n != 1: raise SystemExit("tacoma-page: footer address not found")
 
 

@@ -31,6 +31,10 @@ PHONE_TXT, PHONE_TEL = "(425) 696-7586", "+14256967586"
 WA = "https://wa.me/14252295663"
 EMAIL = "Office@pugetsoundbnr.com"
 ADDR = "11170 NE 10th St, Bellevue, WA 98004"
+# Tacoma office (its own Google Business Profile). Used on the Contact page and the Tacoma location page only.
+TAC_PHONE_TXT, TAC_PHONE_TEL = "(360) 505-4753", "+13605054753"
+TAC_ADDR = "2367 Tacoma Ave S unit 102, Tacoma, WA 98402"
+TAC_MAP_URL = "https://www.google.com/maps/search/?api=1&query=Puget+Sound+Builders+%26+Renovation+2367+Tacoma+Ave+S+unit+102+Tacoma+WA+98402"
 GBP_URL = "https://maps.app.goo.gl/bSXEtU6AziMMsTux8"   # Google Business Profile
 OFFER = "10% Off for New Clients"
 LINKS = {
