@@ -1,6 +1,7 @@
-# Tacoma location page: the same design and sections as the homepage (the Bellevue page), with Tacoma's
-# own phone number and city name. Runs from scripts/stage.mjs after tracking and the review widget are
-# injected, so it starts from the finished staged homepage.
+# Tacoma location page: the same design and sections as the homepage (the Bellevue page), with its own
+# Tacoma copy (content/tacoma-text.md), Tacoma's phone number and city name. The generator writes the page
+# to the noindex scratch folder _tacoma-src/; this script runs from scripts/stage.mjs after tracking and the
+# review widget are injected, moves it to /service-areas/tacoma/ and removes the scratch folder.
 #
 # Output: <stage>/service-areas/tacoma/index.html  (replaces the generic city-template page)
 # Also:   the Tacoma blog post gets the Tacoma phone number.
@@ -31,8 +32,8 @@ def must(s, old, new, count=None):
     return s.replace(old, new) if count is None else s.replace(old, new, count)
 
 
-home = read(os.path.join(STAGE, "index.html"))
-s = home
+SRC_DIR = os.path.join(STAGE, "_tacoma-src")
+s = read(os.path.join(SRC_DIR, "index.html"))
 
 # 1. Asset paths: the homepage uses paths relative to the site root; this page is two folders deep.
 s = re.sub(r'((?:href|src|poster|data-[a-z-]+)=")((?:assets|css|js|vendor)/|favicon\.ico|apple-touch-icon\.png)', r'\1/\2', s)
@@ -40,31 +41,40 @@ s = re.sub(r'(srcset="[^"]*")', lambda m: re.sub(r'(^srcset="|,\s*)(assets/)', r
 s = s.replace("<script defer src=\"vendor/", "<script defer src=\"/vendor/")
 
 # 2. Address of this page.
-s = must(s, f'<link rel="canonical" href="{SITE}/">', f'<link rel="canonical" href="{SITE}{PATH}">')
-s = must(s, f'og:url" content="{SITE}/">', f'og:url" content="{SITE}{PATH}">')
+s, n1 = re.subn(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{SITE}{PATH}">', s, count=1)
+s, n2 = re.subn(r'og:url" content="[^"]*">', f'og:url" content="{SITE}{PATH}">', s, count=1)
+if n1 != 1 or n2 != 1: raise SystemExit("tacoma-page: canonical or og:url not found")
+s = must(s, '<meta name="robots" content="noindex">', '<meta name="robots" content="index, follow">', 1)
+s = must(s, "Home Remodeling in Bellevue, WA</h1>", "Construction &amp; Remodeling in Tacoma, WA</h1>")
 
 # 3. Structured data: a Tacoma LocalBusiness with the Tacoma number.
 ld = {"@context": "https://schema.org", "@type": "GeneralContractor",
-      "name": "Puget Sound Builders & Renovation - Tacoma", "url": SITE + PATH, "telephone": TAC_TEL,
+      "@id": SITE + PATH + "#localbusiness", "name": "Puget Sound Builders & Renovation - Tacoma", "url": SITE + PATH, "telephone": TAC_TEL,
       "email": "Office@pugetsoundbnr.com", "image": SITE + "/assets/og.jpg",
       "address": {"@type": "PostalAddress", "addressLocality": "Tacoma", "addressRegion": "WA", "addressCountry": "US"},
       "areaServed": ["Tacoma, WA", "Pierce County, WA", "South Sound"],
       "openingHoursSpecification": {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59"}}
-s, n = re.subn(r'<script type="application/ld\+json">\s*\{[^<]*"PostalAddress"[^<]*</script>',
-               '<script type="application/ld+json">' + json.dumps(ld) + '</script>', s, count=1)
+# FAQ answers come from the copy file, so the schema always matches the questions on the page.
+copy = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "tacoma-text.md"))
+faq_block = copy.split("## BLOCK 6", 1)[1].split("\n## ", 1)[0]
+qa = re.findall(r"(?m)^#### (.+)\n\n(.+)$", faq_block)
+if len(qa) < 4: raise SystemExit("tacoma-page: FAQ questions not found in content/tacoma-text.md")
+faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+    {"@type": "Question", "name": q.strip(), "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", a).replace("**", "").strip()}} for q, a in qa]}
+crumbs_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+    {"@type": "ListItem", "position": 2, "name": "Service areas", "item": SITE + "/service-areas/"},
+    {"@type": "ListItem", "position": 3, "name": "Tacoma", "item": SITE + PATH}]}
+ld_html = "".join('<script type="application/ld+json">' + json.dumps(x) + '</script>' for x in (ld, faq_ld, crumbs_ld))
+s, n = re.subn(r'<script type="application/ld\+json">\s*\{[^<]*"PostalAddress"[^<]*</script>', lambda m: ld_html, s, count=1)
 if n != 1: raise SystemExit("tacoma-page: homepage LocalBusiness JSON-LD not found")
 
 # 4. Footer address (the Bellevue office and its Google Maps link) becomes the Tacoma service line.
 s, n = re.subn(r'<a href="https://maps\.app\.goo\.gl/[^"]+"[^>]*>11170 NE 10th St, Bellevue, WA 98004</a>', 'Serving Tacoma and Pierce County', s)
 if n != 1: raise SystemExit("tacoma-page: footer address not found")
 
-# 5. Map: Tacoma instead of the Bellevue office pin.
-s, n = re.subn(r'(<iframe src=")https://www\.google\.com/maps/embed\?[^"]+(")',
-               r'\1https://www.google.com/maps?q=Tacoma,+WA&z=12&output=embed\2', s)
-if n != 1: raise SystemExit("tacoma-page: map iframe not found")
 
-# 6. Local copy that is specific to Bellevue.
-s = must(s, "Bellevue homes range from mid-century houses to newer builds", "Tacoma homes range from early 1900s Craftsman houses to newer builds")
+# 6. Shared homepage parts that still name Bellevue or the Eastside (service cards, footer).
 s = s.replace("The Eastside", "Pierce County").replace("the Eastside", "the South Sound").replace("Eastside", "South Sound")
 s = s.replace("Bellevue", "Tacoma")
 s = s.replace('name="origin_city" value="General"', 'name="origin_city" value="Tacoma"')
@@ -75,6 +85,7 @@ s = swap_phone(s)
 for left in (MAIN_TXT, MAIN_TEL, "Bellevue"):
     if left in s: raise SystemExit(f"tacoma-page: {left!r} still on the Tacoma page")
 write(os.path.join(STAGE, "service-areas", "tacoma", "index.html"), s)
+import shutil; shutil.rmtree(SRC_DIR)
 
 # Tacoma blog post: Tacoma phone number.
 blog = os.path.join(STAGE, "blog", "general-contractor-tacoma-wa", "index.html")
