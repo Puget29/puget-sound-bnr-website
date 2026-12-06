@@ -118,4 +118,4 @@ Send a few details through the form on this page or call (425) 696-7586 to book 
 
 ## Roofing in Bellevue and Across the Eastside
 
-We replace and repair roofs for homeowners in Bellevue and the surrounding Eastside communities, planning each project around your home and the weather it stands up to. Explore [the areas we serve](/service-areas/), or reach out whenever you are ready to talk through a roofing project.
+We replace and repair roofs for homeowners in Bellevue and the surrounding Eastside communities, planning each project around your home and the weather it stands up to. Explore [the areas we serve](/service-areas/), or reach out whenever you are ready to talk through a roofing project. Roofing a home in Seattle? See our [roof repair in Seattle](/roof-repair-company-in-seattle/) page.

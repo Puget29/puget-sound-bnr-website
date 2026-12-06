@@ -119,4 +119,4 @@ Send a few details through the form on this page or call (425) 696-7586 to book 
 
 ## Floor Replacement in Bellevue and Across the Eastside
 
-We replace floors for homeowners in Bellevue and the surrounding Eastside communities, planning each project around your rooms and how you use them. Explore [the areas we serve](/service-areas/), or reach out whenever you are ready to talk through a flooring project.
+We replace floors for homeowners in Bellevue and the surrounding Eastside communities, planning each project around your rooms and how you use them. Explore [the areas we serve](/service-areas/), or reach out whenever you are ready to talk through a flooring project. Replacing floors in Seattle? See our [flooring replacement in Seattle](/flooring-replacement-in-seattle/) page.

@@ -119,4 +119,4 @@ Send a few details through the form on this page or call (425) 696-7586 to book 
 
 ## Bathroom Remodeling in Bellevue and Across the Eastside
 
-We remodel bathrooms for homeowners in Bellevue and the surrounding Eastside communities, planning each project around your home and how you use it. Explore [the areas we serve](/service-areas/), or reach out whenever you are ready to talk through a bathroom project.
+We remodel bathrooms for homeowners in Bellevue and the surrounding Eastside communities, planning each project around your home and how you use it. Explore [the areas we serve](/service-areas/), or reach out whenever you are ready to talk through a bathroom project. Remodeling a bathroom in Seattle? See our [bathroom remodeling in Seattle](/bathroom-remodel-seattle/) page.
