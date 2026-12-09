@@ -99,7 +99,10 @@
   var dbg = null;
   /* Phones: poster only (no frames, no video) on Save-Data, a slow connection (2g, 3g) or reduced motion. Otherwise the frames load in the background after the page is idle. */
   var posterOnly = !wideScreen && (!!conn.saveData || /(^|-)[23]g$/.test(conn.effectiveType || "") || reduce.matches);
-  var useSeq = !wideScreen && !conn.saveData && !!video.getAttribute("data-seq") && !!video.getAttribute("data-seq-index") && "createImageBitmap" in window && "fetch" in window && !/[?&]video=1/.test(location.search);
+  /* Frame sequences: phones use data-seq / data-seq-index, wide screens their own larger set, data-seq-d / data-seq-index-d.
+     Scrubbing a video on scroll stutters on desktop (each seek waits for the decoder and for the download), so desktop draws frames too. */
+  var SEQ_BIN = wideScreen ? "data-seq-d" : "data-seq", SEQ_IX = wideScreen ? "data-seq-index-d" : "data-seq-index";
+  var useSeq = !conn.saveData && !!video.getAttribute(SEQ_BIN) && !!video.getAttribute(SEQ_IX) && "createImageBitmap" in window && "fetch" in window && !/[?&]video=1/.test(location.search);
   var seq = null;     /* phones: the frame sequence (see initSeq), set once it starts */
 
   var ready = false, target = 0, cur = 0, raf = 0, pending = false, pendAt = 0, inView = true, primed = false, started = false;
@@ -233,7 +236,7 @@
       },
       busy: function () { if (!ix) return false; var best = nearest(blobs, want); return best >= 0 && (!bmps[best] || shown !== best); }
     };
-    fetch(video.getAttribute("data-seq-index")).then(function (r) { if (!r.ok) throw new Error("index"); return r.json(); }).then(function (j) {
+    fetch(video.getAttribute(SEQ_IX)).then(function (r) { if (!r.ok) throw new Error("index"); return r.json(); }).then(function (j) {
       ix = j; ctx = canvas.getContext("2d", { alpha: false });
       var total = ix.sizes.reduce(function (a, b) { return a + b; }, 0), buf = new Uint8Array(total), got = 0, offs = [], o = 0;
       ix.sizes.forEach(function (s) { offs.push(o); o += s; });
@@ -242,7 +245,7 @@
         while (nb < ix.n && got >= offs[nb] + ix.sizes[nb]) { blobs[ix.order[nb]] = new Blob([buf.slice(offs[nb], offs[nb] + ix.sizes[nb])], { type: "image/webp" }); nb++; loadedCount++; }
         wake();
       }
-      return fetch(video.getAttribute("data-seq")).then(function (res) {
+      return fetch(video.getAttribute(SEQ_BIN)).then(function (res) {
         if (!res.ok || !res.body) throw new Error("bin");
         var rd = res.body.getReader();
         return (function pump() { return rd.read().then(function (r) { if (r.done) { take(); return; } buf.set(r.value, got); got += r.value.length; take(); return pump(); }); })();
@@ -254,7 +257,7 @@
   function startVideo() {
     if (started) return;
     if (!wideScreen && (posterOnly || reduce.matches)) return;   /* the poster stays, nothing more is requested */
-    if (useSeq) { started = true; initSeq(); return; }   /* phones: frames, no video file is requested */
+    if (useSeq) { started = true; initSeq(); return; }   /* frames: no video file is requested */
     if (!SRC) return;
     started = true;
     video.preload = "auto";

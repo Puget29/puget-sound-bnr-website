@@ -57,7 +57,7 @@ def hero():
     return f'''<main id="main">
   <section class="hero" id="top" aria-label="Introduction">
     <div class="hero__stick">
-      <video class="hero__video" muted playsinline preload="metadata" width="1920" height="1080" poster="{AS}assets/poster-m.webp" data-poster-d="{AS}assets/poster-desktop-original.jpg" data-src-m="{AS}assets/hero-m.mp4" data-src-d="{AS}assets/hero-desktop-original.mp4" data-seq="{AS}assets/hero-seq.bin" data-seq-index="{AS}assets/hero-seq.json" data-hud="js/perf-hud.js" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+      <video class="hero__video" muted playsinline preload="metadata" width="1920" height="1080" poster="{AS}assets/poster-m.webp" data-poster-d="{AS}assets/poster-desktop-original.jpg" data-src-m="{AS}assets/hero-m.mp4" data-src-d="{AS}assets/hero-desktop-original.mp4" data-seq="{AS}assets/hero-seq.bin" data-seq-index="{AS}assets/hero-seq.json" data-seq-d="{AS}assets/hero-seq-d.bin" data-seq-index-d="{AS}assets/hero-seq-d.json" data-hud="js/perf-hud.js" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
       <script>/* one rendition per device, decided before any video byte is asked for: wide screens on a good connection get the desktop file and poster, everything else the small ones */(function(){{var v=document.querySelector(".hero__video"),c=navigator.connection||{{}},d=innerWidth>900&&!c.saveData&&!/(^|-)(2g|3g)$/.test(c.effectiveType||"");window.__hero={{d:d}};if(d)v.poster=v.getAttribute("data-poster-d")}})();</script>
       <div class="hero__scrim"></div>
       <div class="hero__copy">
