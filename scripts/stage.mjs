@@ -195,4 +195,22 @@ if (fs.existsSync('ads')) {
     })(to);
   }
 }
-console.log(`staged in build/stage (${adsPages} Google Ads pages, ${remapped} blog links mapped, ${urls.length} pages in sitemap${PREVIEW ? ', PREVIEW noindex' : ''})`);
+// G Portal website code (GS Marketing): one script line just before </body> on every staged page,
+// the Google Ads pages included, so it runs last. Like the Google tags it is skipped on a PREVIEW
+// build, and a page that already has it is left alone, so it is never added twice.
+const G_PORTAL = '<script src="https://portal.gsmarketingroup.com/api/portal/form?k=cA5ljzR1IfTdxv7iY4cJQ5K6" async data-cfasync="false" data-no-optimize="1" data-no-defer="1" data-noptimize="1"></script>';
+let gPortalPages = 0;
+if (!PREVIEW) (function walk(dir) {
+  for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fp = path.join(dir, f.name);
+    if (f.isDirectory()) { walk(fp); continue; }
+    if (!f.name.endsWith('.html')) continue;
+    const h = fs.readFileSync(fp, 'utf8');
+    const at = h.lastIndexOf('</body>');
+    if (at < 0 || h.includes('portal.gsmarketingroup.com/api/portal/form')) continue;
+    fs.writeFileSync(fp, h.slice(0, at) + G_PORTAL + '\n' + h.slice(at));
+    gPortalPages++;
+  }
+})(stage);
+
+console.log(`staged in build/stage (${adsPages} Google Ads pages, ${remapped} blog links mapped, ${urls.length} pages in sitemap${PREVIEW ? ', PREVIEW noindex' : ''}, G Portal code on ${gPortalPages} pages)`);
